@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSK 1 Kosakata Game</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: SimSun, serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .designer-info {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .player-form {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .player-input {
+            font-size: 24px;
+            font-family: SimSun, serif;
+            padding: 15px 20px;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            margin: 10px;
+            width: 300px;
+            text-align: center;
+        }
+        
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .chapter-btn {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-family: SimSun, serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .chapter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        .game-type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .game-type-btn {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            color: #333;
+            border: none;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-family: SimSun, serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .game-type-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .question-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+        }
+        
+        .question {
+            font-size: 32px;
+            font-family: SimSun, serif;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #4facfe;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .option-btn {
+            background: white;
+            border: 3px solid #ddd;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 32px;
+            font-family: SimSun, serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .option-btn:hover {
+            border-color: #4facfe;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .option-btn.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .vocabulary-info {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 18px;
+            line-height: 1.6;
+            text-align: center;
+        }
+        
+        .vocab-display {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .hanzi {
+            font-size: 48px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .pinyin {
+            font-size: 24px;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        .indonesian {
+            font-size: 24px;
+            color: #444;
+            font-weight: bold;
+        }
+        
+        .score-display {
+            text-align: center;
+            font-size: 24px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-family: SimSun, serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            transition: width 0.3s ease;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <header class="header">
+    <h1 class="title" id="gameTitle">HSK 1 Kosakata</h1>
+    <p class="designer-info" id="designerInfo">Design by LCN Palembang (08994477998)</p>
+   </header>
+   <main class="content"><!-- Player Registration -->
+    <div id="playerForm" class="player-form">
+     <h2>Masukkan Nama Anda</h2><input type="text" id="playerName" class="player-input" placeholder="Nama Pemain" maxlength="20"> <br><button onclick="startGame()" class="btn">Mulai Game</button>
+    </div><!-- Chapter Selection -->
+    <div id="chapterSelection" class="hidden">
+     <h2 style="text-align: center; margin-bottom: 30px;">Pilih BAB</h2>
+     <div class="chapter-grid"><button class="chapter-btn" onclick="selectChapter(1)">BAB 01</button> <button class="chapter-btn" onclick="selectChapter(2)">BAB 02</button> <button class="chapter-btn" onclick="selectChapter(3)">BAB 03</button> <button class="chapter-btn" onclick="selectChapter(4)">BAB 04</button> <button class="chapter-btn" onclick="selectChapter(5)">BAB 05</button> <button class="chapter-btn" onclick="selectChapter(6)">BAB 06</button> <button class="chapter-btn" onclick="selectChapter(7)">BAB 07</button> <button class="chapter-btn" onclick="selectChapter(8)">BAB 08</button> <button class="chapter-btn" onclick="selectChapter(9)">BAB 09</button> <button class="chapter-btn" onclick="selectChapter(10)">BAB 10</button> <button class="chapter-btn" onclick="selectChapter(11)">BAB 11</button> <button class="chapter-btn" onclick="selectChapter(12)">BAB 12</button> <button class="chapter-btn" onclick="selectChapter(13)">BAB 13</button> <button class="chapter-btn" onclick="selectChapter(14)">BAB 14</button> <button class="chapter-btn" onclick="selectChapter(15)">BAB 15</button>
+     </div>
+    </div><!-- Game Type Selection -->
+    <div id="gameTypeSelection" class="hidden">
+     <h2 style="text-align: center; margin-bottom: 30px;">Pilih Jenis Latihan</h2>
+     <div class="game-type-grid"><button class="game-type-btn" onclick="selectGameType('indonesia-hanzi')"> <strong>Indonesia → Hanzi</strong><br>
+        Terjemahkan dari Indonesia ke Hanzi </button> <button class="game-type-btn" onclick="selectGameType('hanzi-indonesia')"> <strong>Hanzi → Indonesia</strong><br>
+        Terjemahkan dari Hanzi ke Indonesia </button> <button class="game-type-btn" onclick="selectGameType('kosakata-acak')"> <strong>Kosakata BAB Acak</strong><br>
+        Kosakata acak dari seluruh 150 kosakata </button>
+     </div>
+    </div><!-- Game Screen -->
+    <div id="gameScreen" class="hidden">
+     <div class="score-display"><span>Pemain: <strong id="currentPlayer"></strong></span> | <span>BAB: <strong id="currentChapter"></strong></span> | <span>Skor: <strong id="currentScore">0</strong>/<strong id="totalQuestions">0</strong></span>
+     </div>
+     <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+     </div>
+     <div class="timer" id="timer">
+      Waktu: 10
+     </div>
+     <div class="question-container">
+      <div class="question" id="questionText"></div>
+      <div class="options-grid" id="optionsContainer"></div>
+     </div>
+     <div id="vocabularyInfo" class="vocabulary-info hidden">
+      <h3>Informasi Kosakata:</h3>
+      <div class="vocab-display" id="vocabDisplay"></div><button onclick="nextQuestion()" class="btn">Lanjut Soal</button>
+     </div>
+    </div><!-- Results Screen -->
+    <div id="resultsScreen" class="hidden">
+     <div class="score-display">
+      <h2>Hasil Latihan</h2>
+      <p>Pemain: <strong id="finalPlayer"></strong></p>
+      <p>BAB: <strong id="finalChapter"></strong></p>
+      <p>Jenis: <strong id="finalGameType"></strong></p>
+      <p>Skor Akhir: <strong id="finalScore"></strong></p>
+      <p>Persentase: <strong id="finalPercentage"></strong>%</p>
+     </div>
+     <div style="text-align: center;"><button onclick="playAgain()" class="btn">Main Lagi</button> <button onclick="backToMenu()" class="btn">Kembali ke Menu</button>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+        // Game state
+        let currentPlayer = '';
+        let selectedChapter = 0;
+        let selectedGameType = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questions = [];
+        let timer = null;
+        let timeLeft = 10;
+        let gameData = [];
+
+        // Complete vocabulary data for all 150 words
+        const vocabularyData = {
+            1: {
+                words: [
+                    { hanzi: '你', pinyin: 'nǐ', indonesian: 'kamu' },
+                    { hanzi: '好', pinyin: 'hǎo', indonesian: 'baik' },
+                    { hanzi: '你好', pinyin: 'nǐ hǎo', indonesian: 'halo' },
+                    { hanzi: '吗', pinyin: 'ma', indonesian: 'partikel tanya' },
+                    { hanzi: '您', pinyin: 'nín', indonesian: 'anda (sopan)' },
+                    { hanzi: '你们', pinyin: 'nǐ men', indonesian: 'kalian' },
+                    { hanzi: '对不起', pinyin: 'duì bu qǐ', indonesian: 'maaf' },
+                    { hanzi: '没关系', pinyin: 'méi guān xi', indonesian: 'tidak apa-apa' }
+                ]
+            },
+            2: {
+                words: [
+                    { hanzi: '谢谢', pinyin: 'xiè xie', indonesian: 'terima kasih' },
+                    { hanzi: '不客气', pinyin: 'bù kè qi', indonesian: 'sama-sama' },
+                    { hanzi: '不谢', pinyin: 'bù xiè', indonesian: 'tidak perlu berterima kasih' },
+                    { hanzi: '再见', pinyin: 'zài jiàn', indonesian: 'sampai jumpa' }
+                ]
+            },
+            3: {
+                words: [
+                    { hanzi: '叫', pinyin: 'jiào', indonesian: 'bernama' },
+                    { hanzi: '什么', pinyin: 'shén me', indonesian: 'apa' },
+                    { hanzi: '名字', pinyin: 'míng zi', indonesian: 'nama' },
+                    { hanzi: '我', pinyin: 'wǒ', indonesian: 'saya' },
+                    { hanzi: '是', pinyin: 'shì', indonesian: 'adalah' },
+                    { hanzi: '老师', pinyin: 'lǎo shī', indonesian: 'guru' },
+                    { hanzi: '学生', pinyin: 'xué sheng', indonesian: 'siswa' },
+                    { hanzi: '人', pinyin: 'rén', indonesian: 'orang' },
+                    { hanzi: '中国', pinyin: 'zhōng guó', indonesian: 'China' },
+                    { hanzi: '美国', pinyin: 'měi guó', indonesian: 'Amerika' }
+                ]
+            },
+            4: {
+                words: [
+                    { hanzi: '她', pinyin: 'tā', indonesian: 'dia (perempuan)' },
+                    { hanzi: '谁', pinyin: 'shéi', indonesian: 'siapa' },
+                    { hanzi: '的', pinyin: 'de', indonesian: 'partikel kepemilikan' },
+                    { hanzi: '汉语', pinyin: 'hàn yǔ', indonesian: 'bahasa Mandarin' },
+                    { hanzi: '哪', pinyin: 'nǎ', indonesian: 'mana' },
+                    { hanzi: '国', pinyin: 'guó', indonesian: 'negara' },
+                    { hanzi: '呢', pinyin: 'ne', indonesian: 'partikel tanya' },
+                    { hanzi: '他', pinyin: 'tā', indonesian: 'dia (laki-laki)' },
+                    { hanzi: '同学', pinyin: 'tóng xué', indonesian: 'teman sekelas' },
+                    { hanzi: '朋友', pinyin: 'péng you', indonesian: 'teman' }
+                ]
+            },
+            5: {
+                words: [
+                    { hanzi: '家', pinyin: 'jiā', indonesian: 'rumah/keluarga' },
+                    { hanzi: '有', pinyin: 'yǒu', indonesian: 'ada/punya' },
+                    { hanzi: '口', pinyin: 'kǒu', indonesian: 'mulut/orang (penghitung)' },
+                    { hanzi: '女儿', pinyin: 'nǚ ér', indonesian: 'anak perempuan' },
+                    { hanzi: '几', pinyin: 'jǐ', indonesian: 'berapa' },
+                    { hanzi: '岁', pinyin: 'suì', indonesian: 'tahun (umur)' },
+                    { hanzi: '了', pinyin: 'le', indonesian: 'partikel aspek' },
+                    { hanzi: '今年', pinyin: 'jīn nián', indonesian: 'tahun ini' },
+                    { hanzi: '多', pinyin: 'duō', indonesian: 'banyak' },
+                    { hanzi: '大', pinyin: 'dà', indonesian: 'besar' },
+                    { hanzi: '多大', pinyin: 'duō dà', indonesian: 'berapa umur' },
+                    { hanzi: '爷爷', pinyin: 'yé ye', indonesian: 'kakek' },
+                    { hanzi: '奶奶', pinyin: 'nǎi nai', indonesian: 'nenek' },
+                    { hanzi: '爸爸', pinyin: 'bà ba', indonesian: 'ayah' },
+                    { hanzi: '妈妈', pinyin: 'mā ma', indonesian: 'ibu' },
+                    { hanzi: '哥哥', pinyin: 'gē ge', indonesian: 'kakak laki-laki' },
+                    { hanzi: '姐姐', pinyin: 'jiě jie', indonesian: 'kakak perempuan' },
+                    { hanzi: '弟弟', pinyin: 'dì di', indonesian: 'adik laki-laki' },
+                    { hanzi: '妹妹', pinyin: 'mèi mei', indonesian: 'adik perempuan' },
+                    { hanzi: '十', pinyin: 'shí', indonesian: 'sepuluh' },
+                    { hanzi: '九', pinyin: 'jiǔ', indonesian: 'sembilan' },
+                    { hanzi: '八', pinyin: 'bā', indonesian: 'delapan' },
+                    { hanzi: '七', pinyin: 'qī', indonesian: 'tujuh' },
+                    { hanzi: '六', pinyin: 'liù', indonesian: 'enam' },
+                    { hanzi: '五', pinyin: 'wǔ', indonesian: 'lima' }
+                ]
+            },
+            6: {
+                words: [
+                    { hanzi: '会', pinyin: 'huì', indonesian: 'bisa' },
+                    { hanzi: '说', pinyin: 'shuō', indonesian: 'berbicara' },
+                    { hanzi: '菜', pinyin: 'cài', indonesian: 'sayuran/masakan' },
+                    { hanzi: '很', pinyin: 'hěn', indonesian: 'sangat' },
+                    { hanzi: '好吃', pinyin: 'hǎo chī', indonesian: 'enak' },
+                    { hanzi: '做', pinyin: 'zuò', indonesian: 'membuat' },
+                    { hanzi: '写', pinyin: 'xiě', indonesian: 'menulis' },
+                    { hanzi: '写字', pinyin: 'xiě zì', indonesian: 'menulis huruf' },
+                    { hanzi: '字', pinyin: 'zì', indonesian: 'huruf' },
+                    { hanzi: '怎么', pinyin: 'zěn me', indonesian: 'bagaimana' },
+                    { hanzi: '读', pinyin: 'dú', indonesian: 'membaca' }
+                ]
+            },
+            7: {
+                words: [
+                    { hanzi: '请', pinyin: 'qǐng', indonesian: 'silakan' },
+                    { hanzi: '问', pinyin: 'wèn', indonesian: 'bertanya' },
+                    { hanzi: '请问', pinyin: 'qǐng wèn', indonesian: 'permisi, boleh bertanya' },
+                    { hanzi: '今天', pinyin: 'jīn tiān', indonesian: 'hari ini' },
+                    { hanzi: '号', pinyin: 'hào', indonesian: 'tanggal' },
+                    { hanzi: '月', pinyin: 'yuè', indonesian: 'bulan' },
+                    { hanzi: '星期', pinyin: 'xīng qī', indonesian: 'minggu' },
+                    { hanzi: '昨天', pinyin: 'zuó tiān', indonesian: 'kemarin' },
+                    { hanzi: '明天', pinyin: 'míng tiān', indonesian: 'besok' },
+                    { hanzi: '去', pinyin: 'qù', indonesian: 'pergi' },
+                    { hanzi: '学校', pinyin: 'xué xiào', indonesian: 'sekolah' },
+                    { hanzi: '看', pinyin: 'kàn', indonesian: 'melihat' },
+                    { hanzi: '书', pinyin: 'shū', indonesian: 'buku' },
+                    { hanzi: '看书', pinyin: 'kàn shū', indonesian: 'membaca buku' },
+                    { hanzi: '星期天', pinyin: 'xīng qī tiān', indonesian: 'hari Minggu' }
+                ]
+            },
+            8: {
+                words: [
+                    { hanzi: '想', pinyin: 'xiǎng', indonesian: 'ingin' },
+                    { hanzi: '喝', pinyin: 'hē', indonesian: 'minum' },
+                    { hanzi: '茶', pinyin: 'chá', indonesian: 'teh' },
+                    { hanzi: '吃', pinyin: 'chī', indonesian: 'makan' },
+                    { hanzi: '米饭', pinyin: 'mǐ fàn', indonesian: 'nasi' },
+                    { hanzi: '下午', pinyin: 'xià wǔ', indonesian: 'sore' },
+                    { hanzi: '商店', pinyin: 'shāng diàn', indonesian: 'toko' },
+                    { hanzi: '买', pinyin: 'mǎi', indonesian: 'membeli' },
+                    { hanzi: '个', pinyin: 'gè', indonesian: 'buah (penghitung)' },
+                    { hanzi: '杯子', pinyin: 'bēi zi', indonesian: 'gelas' },
+                    { hanzi: '这', pinyin: 'zhè', indonesian: 'ini' },
+                    { hanzi: '多少', pinyin: 'duō shao', indonesian: 'berapa' },
+                    { hanzi: '钱', pinyin: 'qián', indonesian: 'uang' },
+                    { hanzi: '块', pinyin: 'kuài', indonesian: 'yuan (mata uang)' },
+                    { hanzi: '那', pinyin: 'nà', indonesian: 'itu' },
+                    { hanzi: '百', pinyin: 'bǎi', indonesian: 'seratus' },
+                    { hanzi: '元', pinyin: 'yuán', indonesian: 'yuan' }
+                ]
+            },
+            9: {
+                words: [
+                    { hanzi: '小', pinyin: 'xiǎo', indonesian: 'kecil' },
+                    { hanzi: '猫', pinyin: 'māo', indonesian: 'kucing' },
+                    { hanzi: '在', pinyin: 'zài', indonesian: 'di/sedang' },
+                    { hanzi: '哪儿', pinyin: 'nǎr', indonesian: 'dimana' },
+                    { hanzi: '那儿', pinyin: 'nàr', indonesian: 'disana' },
+                    { hanzi: '狗', pinyin: 'gǒu', indonesian: 'anjing' },
+                    { hanzi: '椅子', pinyin: 'yǐ zi', indonesian: 'kursi' },
+                    { hanzi: '下面', pinyin: 'xià miàn', indonesian: 'bawah' },
+                    { hanzi: '下', pinyin: 'xià', indonesian: 'bawah' },
+                    { hanzi: '工作', pinyin: 'gōng zuò', indonesian: 'bekerja' },
+                    { hanzi: '儿子', pinyin: 'ér zi', indonesian: 'anak laki-laki' },
+                    { hanzi: '医院', pinyin: 'yī yuàn', indonesian: 'rumah sakit' },
+                    { hanzi: '医生', pinyin: 'yī shēng', indonesian: 'dokter' }
+                ]
+            },
+            10: {
+                words: [
+                    { hanzi: '桌子', pinyin: 'zhuō zi', indonesian: 'meja' },
+                    { hanzi: '上', pinyin: 'shàng', indonesian: 'atas' },
+                    { hanzi: '电脑', pinyin: 'diàn nǎo', indonesian: 'komputer' },
+                    { hanzi: '和', pinyin: 'hé', indonesian: 'dan' },
+                    { hanzi: '本', pinyin: 'běn', indonesian: 'buku (penghitung)' },
+                    { hanzi: '里', pinyin: 'lǐ', indonesian: 'dalam' },
+                    { hanzi: '里面', pinyin: 'lǐ miàn', indonesian: 'di dalam' },
+                    { hanzi: '后面', pinyin: 'hòu miàn', indonesian: 'belakang' },
+                    { hanzi: '这儿', pinyin: 'zhèr', indonesian: 'disini' },
+                    { hanzi: '没有', pinyin: 'méi yǒu', indonesian: 'tidak ada' },
+                    { hanzi: '能', pinyin: 'néng', indonesian: 'bisa' },
+                    { hanzi: '坐', pinyin: 'zuò', indonesian: 'duduk' }
+                ]
+            },
+            11: {
+                words: [
+                    { hanzi: '现在', pinyin: 'xiàn zài', indonesian: 'sekarang' },
+                    { hanzi: '点', pinyin: 'diǎn', indonesian: 'jam (waktu)' },
+                    { hanzi: '分', pinyin: 'fēn', indonesian: 'menit' },
+                    { hanzi: '分钟', pinyin: 'fēn zhōng', indonesian: 'menit' },
+                    { hanzi: '吃饭', pinyin: 'chī fàn', indonesian: 'makan' },
+                    { hanzi: '时候', pinyin: 'shí hou', indonesian: 'waktu' },
+                    { hanzi: '回', pinyin: 'huí', indonesian: 'kembali' },
+                    { hanzi: '我们', pinyin: 'wǒ men', indonesian: 'kami' },
+                    { hanzi: '电影', pinyin: 'diàn yǐng', indonesian: 'film' },
+                    { hanzi: '住', pinyin: 'zhù', indonesian: 'tinggal' },
+                    { hanzi: '北京', pinyin: 'běi jīng', indonesian: 'Beijing' },
+                    { hanzi: '几点', pinyin: 'jǐ diǎn', indonesian: 'jam berapa' }
+                ]
+            },
+            12: {
+                words: [
+                    { hanzi: '天气', pinyin: 'tiān qì', indonesian: 'cuaca' },
+                    { hanzi: '怎么样', pinyin: 'zěn me yàng', indonesian: 'bagaimana' },
+                    { hanzi: '太', pinyin: 'tài', indonesian: 'terlalu' },
+                    { hanzi: '热', pinyin: 'rè', indonesian: 'panas' },
+                    { hanzi: '冷', pinyin: 'lěng', indonesian: 'dingin' },
+                    { hanzi: '下雨', pinyin: 'xià yǔ', indonesian: 'hujan' },
+                    { hanzi: '小姐', pinyin: 'xiǎo jiě', indonesian: 'nona' },
+                    { hanzi: '来', pinyin: 'lái', indonesian: 'datang' },
+                    { hanzi: '身体', pinyin: 'shēn tǐ', indonesian: 'tubuh' },
+                    { hanzi: '爱', pinyin: 'ài', indonesian: 'cinta' },
+                    { hanzi: '些', pinyin: 'xiē', indonesian: 'beberapa' },
+                    { hanzi: '水果', pinyin: 'shuǐ guǒ', indonesian: 'buah' },
+                    { hanzi: '水', pinyin: 'shuǐ', indonesian: 'air' }
+                ]
+            },
+            13: {
+                words: [
+                    { hanzi: '喂', pinyin: 'wéi', indonesian: 'halo (telepon)' },
+                    { hanzi: '也', pinyin: 'yě', indonesian: 'juga' },
+                    { hanzi: '学习', pinyin: 'xué xí', indonesian: 'belajar' },
+                    { hanzi: '学', pinyin: 'xué', indonesian: 'belajar' },
+                    { hanzi: '上午', pinyin: 'shàng wǔ', indonesian: 'pagi' },
+                    { hanzi: '睡觉', pinyin: 'shuì jiào', indonesian: 'tidur' },
+                    { hanzi: '电视', pinyin: 'diàn shì', indonesian: 'televisi' },
+                    { hanzi: '喜欢', pinyin: 'xǐ huan', indonesian: 'suka' },
+                    { hanzi: '给', pinyin: 'gěi', indonesian: 'memberi' },
+                    { hanzi: '打电话', pinyin: 'dǎ diàn huà', indonesian: 'menelepon' },
+                    { hanzi: '电话', pinyin: 'diàn huà', indonesian: 'telepon' },
+                    { hanzi: '吧', pinyin: 'ba', indonesian: 'partikel saran' }
+                ]
+            },
+            14: {
+                words: [
+                    { hanzi: '东西', pinyin: 'dōng xi', indonesian: 'barang' },
+                    { hanzi: '一点儿', pinyin: 'yì diǎnr', indonesian: 'sedikit' },
+                    { hanzi: '苹果', pinyin: 'píng guǒ', indonesian: 'apel' },
+                    { hanzi: '看见', pinyin: 'kàn jiàn', indonesian: 'melihat' },
+                    { hanzi: '先生', pinyin: 'xiān sheng', indonesian: 'tuan' },
+                    { hanzi: '开', pinyin: 'kāi', indonesian: 'membuka/mengendarai' },
+                    { hanzi: '车', pinyin: 'chē', indonesian: 'mobil' },
+                    { hanzi: '开车', pinyin: 'kāi chē', indonesian: 'mengendarai mobil' },
+                    { hanzi: '回来', pinyin: 'huí lái', indonesian: 'kembali' },
+                    { hanzi: '后', pinyin: 'hòu', indonesian: 'setelah' },
+                    { hanzi: '张', pinyin: 'zhāng', indonesian: 'lembar (penghitung)' },
+                    { hanzi: '衣服', pinyin: 'yī fu', indonesian: 'pakaian' },
+                    { hanzi: '漂亮', pinyin: 'piào liang', indonesian: 'cantik' },
+                    { hanzi: '啊', pinyin: 'a', indonesian: 'partikel seru' },
+                    { hanzi: '少', pinyin: 'shǎo', indonesian: 'sedikit' },
+                    { hanzi: '不少', pinyin: 'bù shǎo', indonesian: 'tidak sedikit' },
+                    { hanzi: '这些', pinyin: 'zhè xiē', indonesian: 'ini semua' },
+                    { hanzi: '都', pinyin: 'dōu', indonesian: 'semua' }
+                ]
+            },
+            15: {
+                words: [
+                    { hanzi: '认识', pinyin: 'rèn shi', indonesian: 'mengenal' },
+                    { hanzi: '年', pinyin: 'nián', indonesian: 'tahun' },
+                    { hanzi: '大学', pinyin: 'dà xué', indonesian: 'universitas' },
+                    { hanzi: '饭店', pinyin: 'fàn diàn', indonesian: 'restoran' },
+                    { hanzi: '出租车', pinyin: 'chū zū chē', indonesian: 'taksi' },
+                    { hanzi: '一起', pinyin: 'yì qǐ', indonesian: 'bersama' },
+                    { hanzi: '高兴', pinyin: 'gāo xìng', indonesian: 'senang' },
+                    { hanzi: '听', pinyin: 'tīng', indonesian: 'mendengar' },
+                    { hanzi: '飞机', pinyin: 'fēi jī', indonesian: 'pesawat' }
+                ]
+            }
+        };
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                gameData = data;
+            }
+        };
+
+        // Element SDK configuration
+        const defaultConfig = {
+            game_title: 'HSK 1 Kosakata',
+            designer_info: 'Design by LCN Palembang (08994477998)'
+        };
+
+        async function render(config) {
+            document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+            document.getElementById('designerInfo').textContent = config.designer_info || defaultConfig.designer_info;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ['game_title', config.game_title || defaultConfig.game_title],
+                ['designer_info', config.designer_info || defaultConfig.designer_info]
+            ]);
+        }
+
+        // Initialize SDKs
+        async function initializeSDKs() {
+            try {
+                if (window.dataSdk) {
+                    const initResult = await window.dataSdk.init(dataHandler);
+                    if (!initResult.isOk) {
+                        console.error('Failed to initialize data SDK');
+                    }
+                }
+
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        render,
+                        mapToCapabilities,
+                        mapToEditPanelValues
+                    });
+                }
+            } catch (error) {
+                console.error('SDK initialization error:', error);
+            }
+        }
+
+        // Game functions
+        function startGame() {
+            const playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) {
+                showMessage('Silakan masukkan nama Anda!', 'error');
+                return;
+            }
+            
+            currentPlayer = playerName;
+            document.getElementById('playerForm').classList.add('hidden');
+            document.getElementById('chapterSelection').classList.remove('hidden');
+        }
+
+        function selectChapter(chapter) {
+            selectedChapter = chapter;
+            document.getElementById('chapterSelection').classList.add('hidden');
+            document.getElementById('gameTypeSelection').classList.remove('hidden');
+        }
+
+        function selectGameType(gameType) {
+            selectedGameType = gameType;
+            document.getElementById('gameTypeSelection').classList.add('hidden');
+            initializeGame();
+        }
+
+        function initializeGame() {
+            let words = [];
+            
+            if (selectedGameType === 'kosakata-acak') {
+                // Get all 150 words from all chapters
+                for (let i = 1; i <= 15; i++) {
+                    if (vocabularyData[i]) {
+                        words.push(...vocabularyData[i].words);
+                    }
+                }
+                // Shuffle and take 20 random words
+                words = shuffleArray(words).slice(0, 20);
+            } else {
+                // Get words from selected chapter
+                const chapterData = vocabularyData[selectedChapter];
+                if (!chapterData) {
+                    showMessage('Data bab tidak ditemukan!', 'error');
+                    return;
+                }
+                words = chapterData.words;
+            }
+
+            questions = generateQuestions(words, selectedGameType);
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            document.getElementById('currentPlayer').textContent = currentPlayer;
+            document.getElementById('currentChapter').textContent = selectedGameType === 'kosakata-acak' ? 'ACAK' : `BAB ${selectedChapter.toString().padStart(2, '0')}`;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            
+            document.getElementById('gameScreen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function generateQuestions(words, gameType) {
+            const questionList = [];
+            
+            words.forEach(word => {
+                let question, correctAnswer, options;
+                
+                switch(gameType) {
+                    case 'indonesia-hanzi':
+                        question = `Terjemahkan: "${word.indonesian}"`;
+                        correctAnswer = word.hanzi;
+                        options = generateOptions(word.hanzi, getAllHanzi());
+                        break;
+                        
+                    case 'hanzi-indonesia':
+                        question = `Terjemahkan: "${word.hanzi}"`;
+                        correctAnswer = word.indonesian;
+                        options = generateOptions(word.indonesian, getAllIndonesian());
+                        break;
+                        
+                    case 'kosakata-acak':
+                        // Random between hanzi-indonesia and indonesia-hanzi
+                        const randomType = Math.random() > 0.5 ? 'hanzi-indonesia' : 'indonesia-hanzi';
+                        if (randomType === 'hanzi-indonesia') {
+                            question = `Terjemahkan: "${word.hanzi}"`;
+                            correctAnswer = word.indonesian;
+                            options = generateOptions(word.indonesian, getAllIndonesian());
+                        } else {
+                            question = `Terjemahkan: "${word.indonesian}"`;
+                            correctAnswer = word.hanzi;
+                            options = generateOptions(word.hanzi, getAllHanzi());
+                        }
+                        break;
+                }
+                
+                questionList.push({
+                    question,
+                    correctAnswer,
+                    options: shuffleArray(options),
+                    word: word
+                });
+            });
+            
+            return shuffleArray(questionList);
+        }
+
+        function getAllHanzi() {
+            const allHanzi = [];
+            for (let i = 1; i <= 15; i++) {
+                if (vocabularyData[i]) {
+                    allHanzi.push(...vocabularyData[i].words.map(w => w.hanzi));
+                }
+            }
+            return allHanzi;
+        }
+
+        function getAllIndonesian() {
+            const allIndonesian = [];
+            for (let i = 1; i <= 15; i++) {
+                if (vocabularyData[i]) {
+                    allIndonesian.push(...vocabularyData[i].words.map(w => w.indonesian));
+                }
+            }
+            return allIndonesian;
+        }
+
+        function generateOptions(correct, allOptions) {
+            const options = [correct];
+            const otherOptions = allOptions.filter(opt => opt !== correct);
+            
+            while (options.length < 6 && otherOptions.length > 0) {
+                const randomIndex = Math.floor(Math.random() * otherOptions.length);
+                const option = otherOptions.splice(randomIndex, 1)[0];
+                if (!options.includes(option)) {
+                    options.push(option);
+                }
+            }
+            
+            // Fill remaining slots if needed
+            while (options.length < 6) {
+                options.push(`选项 ${options.length + 1}`);
+            }
+            
+            return options;
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                endGame();
+                return;
+            }
+            
+            const question = questions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(option, question.correctAnswer, question.word);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('vocabularyInfo').classList.add('hidden');
+            
+            // Update progress
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            
+            // Start timer
+            startTimer();
+        }
+
+        function startTimer() {
+            timeLeft = 10;
+            updateTimerDisplay();
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    // Auto move to next question when time runs out
+                    const question = questions[currentQuestionIndex];
+                    showVocabularyInfo(question.word, false);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer').textContent = `Waktu: ${timeLeft}`;
+            document.getElementById('timer').style.color = timeLeft <= 3 ? '#ff6b6b' : '#333';
+        }
+
+        function selectAnswer(selectedAnswer, correctAnswer, word) {
+            clearInterval(timer);
+            
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (button.textContent === correctAnswer) {
+                    button.classList.add('correct');
+                } else if (button.textContent === selectedAnswer && selectedAnswer !== correctAnswer) {
+                    button.classList.add('incorrect');
+                }
+            });
+            
+            const isCorrect = selectedAnswer === correctAnswer;
+            if (isCorrect) {
+                score++;
+                playSound('correct');
+                showMessage('Benar! 🎉', 'success');
+            } else {
+                playSound('incorrect');
+                showMessage(`Salah! Jawaban yang benar: ${correctAnswer}`, 'error');
+            }
+            
+            document.getElementById('currentScore').textContent = score;
+            
+            setTimeout(() => {
+                showVocabularyInfo(word, isCorrect);
+            }, 1500);
+        }
+
+        function showVocabularyInfo(word, wasCorrect) {
+            const container = document.getElementById('vocabDisplay');
+            container.innerHTML = `
+                <div class="hanzi">${word.hanzi}</div>
+                <div class="pinyin">${word.pinyin}</div>
+                <div class="indonesian">${word.indonesian}</div>
+            `;
+            
+            document.getElementById('vocabularyInfo').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        async function endGame() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            document.getElementById('finalPlayer').textContent = currentPlayer;
+            document.getElementById('finalChapter').textContent = selectedGameType === 'kosakata-acak' ? 'ACAK' : `BAB ${selectedChapter.toString().padStart(2, '0')}`;
+            document.getElementById('finalGameType').textContent = getGameTypeName(selectedGameType);
+            document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+            document.getElementById('finalPercentage').textContent = percentage;
+            
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            
+            // Save game result
+            if (window.dataSdk && gameData.length < 999) {
+                try {
+                    const result = await window.dataSdk.create({
+                        player_name: currentPlayer,
+                        chapter: selectedGameType === 'kosakata-acak' ? 'ACAK' : `BAB ${selectedChapter.toString().padStart(2, '0')}`,
+                        game_type: selectedGameType,
+                        score: score,
+                        total_questions: questions.length,
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    if (!result.isOk) {
+                        console.error('Failed to save game result');
+                    }
+                } catch (error) {
+                    console.error('Error saving game result:', error);
+                }
+            }
+        }
+
+        function getGameTypeName(gameType) {
+            switch(gameType) {
+                case 'indonesia-hanzi': return 'Indonesia → Hanzi';
+                case 'hanzi-indonesia': return 'Hanzi → Indonesia';
+                case 'kosakata-acak': return 'Kosakata BAB Acak';
+                default: return gameType;
+            }
+        }
+
+        function playAgain() {
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('gameTypeSelection').classList.remove('hidden');
+        }
+
+        function backToMenu() {
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('chapterSelection').classList.remove('hidden');
+        }
+
+        function playSound(type) {
+            // Create audio context for sound effects
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'correct') {
+                    // Happy sound - ascending notes
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                    oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                    oscillator.type = 'sine';
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } else {
+                    // Ambulance siren sound - alternating high and low frequencies
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(400, audioContext.currentTime + 0.2);
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.4);
+                    oscillator.frequency.setValueAtTime(400, audioContext.currentTime + 0.6);
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.8);
+                    
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1.0);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 1.0);
+                }
+            } catch (error) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function showMessage(message, type) {
+            // Create toast message
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 10px;
+                color: white;
+                font-size: 16px;
+                font-family: SimSun, serif;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                ${type === 'success' ? 'background: #28a745;' : 'background: #dc3545;'}
+            `;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeSDKs();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9935b6bce4dea33f',t:'MTc2MTI2OTQ3OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
